@@ -1,0 +1,30 @@
+name: Weekly News Recap Agent
+
+on:
+  schedule:
+    # Esegue lo script ogni domenica alle 09:00 UTC (11:00 italiane)
+    - cron: '0 9 * * 0'
+  workflow_dispatch: # Ti permette di avviarlo anche manualmente quando vuoi
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install node-fetch cheerio xml2js
+
+      - name: Run Agent Script
+        env:
+          # Carica la tua API Key in modo sicuro dai "Secrets" di GitHub
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_MODEL: "nvidia/nemotron-3-super-120b-a12b:free"
+        run: node agent.js
